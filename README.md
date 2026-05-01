@@ -1,146 +1,171 @@
-El proposito de esto es tener una app que sirva como almacenamiento y visor de notas con una apariencia especifica, simple, directa y totalmente gratis. Esto empezo como un proyecto básico de Next.js, al instalarse con `create-next-app`, incluyo lo siguiente:
+# Notas
+Aplicación de notas técnicas con interfaz tipo IDE...
 
-- `app/:` Contiene los archivos principales de tu aplicación, como las páginas y las plantillas.
-  - <span style="color:orange">layout.js</span>: Plantilla principal que se aplica a todas las páginas.
-  - <span style="color:orange">page.js</span>: La página de inicio de la aplicación.
-  - <span style="color:orange">globals.css</span>: Archivo de estilos globales.
-- `public/`: Para archivos estáticos como imágenes, fuentes, etc.
-- <span style="color:orange">package.json:</span>: Define los scripts del proyecto y gestiona las dependencias.
-- <span style="color:orange">next.config.js:</span>: Archivo de configuración de Next.js.
-- <span style="color:orange">.gitignore:</span> Especifica qué archivos y carpetas deben ser ignorados por Git.
-- <span style="color:orange">postcss.config.js</span> y <span style="color:orange">tailwind.config.js</span>: Archivos de configuración para Tailwind CSS (si se elige durante la instalación).
----
-Ahora, en **este proyecto en particular**, se han intervenido y añadido varias partes para construir la aplicación que existe ahora:
+## ❗ Problema
+Las herramientas como Notion o editores genéricos:
+- mezclan demasiadas funciones
+- no están optimizadas para lectura técnica
+- dificultan la navegación rápida entre notas de código
 
-**Carpetas y archivos añadidos:**
+## 💡 Solución
+Aplicación enfocada en:
+- lectura rápida de notas técnicas
+- interfaz tipo IDE
+- contenido basado en Markdown estructurado
 
-- notes/: Esta carpeta es completamente nueva y es el corazón del contenido de la aplicación. Almacena todos los apuntes en formato Markdown.
-- src/components/: Se creó para organizar los componentes reutilizables de React que forman la interfaz de usuario, como Sidebar.jsx, FileTree.jsx, etc.
-- src/lib/: Contiene la lógica de negocio y funciones de utilidad, como notes-utils.js y notes.js, que se encargan de leer y procesar los archivos de la carpeta notes/.
-- src/app/notes/[...slug]/page.jsx: Esta es una ruta dinámica. Es una adición clave que permite a Next.js generar una página por cada apunte que exista en la carpeta notes/.
-- src/app/neon-code-theme.css: Se añadió para dar un estilo específico a los bloques de código.
-- scripts/: Contiene scripts personalizados para tareas específicas del proyecto.
+## 🚀 Diferenciación
+- Interfaz tipo IDE (pensada para desarrolladores)
+- Carga directa desde archivos Markdown (control total con Git)
+- Sin dependencias de bases de datos ni plataformas externas
 
-**Módulos (dependencias) instalados:**
+## 🆚 Comparación
+| Herramienta | Enfoque |
+|------------|--------|
+| Notion     | generalista, muchas funciones |
+| Obsidian   | personal, basado en archivos |
+| Este proyecto | lectura técnica estructurada tipo IDE |
 
-Para lograr la funcionalidad actual, se añadieron las siguientes dependencias clave (visibles en package.json):
+## 🚀 Demo
+### [Link a proyecto "Notas" desplegado](https://notas-dun.vercel.app/)
 
-- react-markdown: Es el módulo principal que permite convertir el contenido de los archivos Markdown a HTML para que se pueda mostrar en la página.
-- rehype-highlight: Un plugin para react-markdown que se encarga de resaltar la sintaxis del código dentro de los apuntes (por ejemplo, colorear el código de Python o JavaScript).
-- remark-gfm: Otro plugin para react-markdown que añade soporte para "GitHub Flavored Markdown", que permite crear tablas, listas de tareas, etc.
-- @tailwindcss/typography: Un plugin de Tailwind CSS que proporciona estilos por defecto para el texto renderizado desde Markdown, asegurando que se vea bien sin tener que estilizar cada párrafo, título, etc., manualmente.
+## 📸 Preview
 
+![texto](readme-img/captura01.png)
+![texto](readme-img/captura02.png)
+![texto](readme-img/captura03.png)
 
-Como puedes ver este es un proyecto de Next.js, y su estructura se organiza de la siguiente manera:
+## 🧠 Descripción
 
-1. Rutas (Routing)
-Next.js utiliza un sistema de enrutamiento basado en el sistema de archivos. Todo lo que está dentro del directorio src/app/ se asigna a una URL.
+Aplicación web para gestión y visualización de notas técnicas en formato Markdown,
+diseñada para desarrolladores que requieren una interfaz limpia tipo IDE y acceso rápido a contenido estructurado.
 
-src/app/page.jsx: Es la página principal de la aplicación, la que ves cuando visitas la raíz del sitio (/).
-src/app/notes/[...slug]/page.jsx: Esta es una ruta dinámica. Permite mostrar diferentes notas basadas en la URL. Por ejemplo, /notes/javascript/variables mostrará la nota correspondiente a esa ruta.
-2. Componentes (Similares a Controladores/Vistas)
-Los componentes de React son los bloques de construcción de la interfaz de usuario. En este proyecto, se encuentran en src/components/ y cada uno tiene una responsabilidad específica:
+Actualmente el contenido se gestiona vía archivos Markdown en el repositorio.
+Esto responde a una decisión de simplicidad en esta etapa inicial.
 
-Sidebar.jsx: La barra lateral que muestra el árbol de archivos de las notas.
-FileTree.jsx: El componente que renderiza la estructura de carpetas y archivos en la barra lateral.
-AppContainer.jsx: Un componente que envuelve el contenido principal de la aplicación.
-Iconos: Los componentes dentro de src/components/icons/ son simplemente íconos utilizados en la interfaz.
-En el patrón MVC (Modelo-Vista-Controlador), estos componentes actuarían tanto de Vistas (porque definen la UI) como de Controladores (porque manejan la lógica de la interacción del usuario).
+## ⚙️ Tecnologías
 
-3. Lógica de Negocio (Similar a Modelos/Controladores)
-La lógica para obtener y procesar los datos de las notas se encuentra en el directorio src/lib/.
+- Next.js (SSR / routing)
+- React (UI)
+- Tailwind CSS (estilos)
+- Markdown como fuente de datos
+ 
+**Procesamiento de Markdown:**
+react-markdown, remark-gfm, rehype-highlight
 
-src/lib/notes.js y src/lib/notes-utils.js: Estos archivos contienen las funciones para leer los archivos de markdown del directorio notes/, procesarlos y estructurarlos para que los componentes puedan mostrarlos. Esto sería el equivalente a la capa de Modelo o parte de la lógica del Controlador en una arquitectura tradicional, ya que se encargan de la manipulación de los datos.
+## 🔑 Funcionalidades
+- Renderizado de notas Markdown
+- Navegación estructurada por archivos
+- Resaltado de sintaxis
+- Interfaz tipo IDE con paneles ajustables
 
-4. Estilos
-Los estilos que definen la apariencia de la aplicación están en varios archivos:
+## 🏗️ Arquitectura
+Arquitectura orientada a simplicidad y lectura rápida, evitando complejidad innecesaria.
 
-src/app/globals.css: Estilos globales que se aplican a toda la aplicación.
-src/app/neon-code-theme.css: El archivo que da el estilo específico a los bloques de código, con el tema de neón que he estado ajustando.
-tailwind.config.js: La configuración de Tailwind CSS, un framework de CSS que permite estilizar componentes de forma rápida y declarativa.
+- Next.js como framework principal
+- Separación en UI, lógica y datos
+- Markdown como fuente de datos estática
 
-5. Configuración del Proyecto
-Archivos en la raíz del proyecto que definen cómo se construye y se ejecuta:
+### Capas del sistema
 
-next.config.js: Archivo de configuración principal de Next.js.
-package.json: Define los scripts del proyecto (como npm run dev) y las dependencias (librerías externas).
-
-Resumen de la División (Analogía con MVC)
-Rutas: src/app/ (manejado por Next.js).
-Vistas/Controladores (Componentes): src/components/ y las páginas en src/app/.
-Modelos/Lógica de Datos: src/lib/.
-Middleware: No hay un archivo de middleware explícito en este proyecto (middleware.js), pero next.config.js puede contener configuraciones que actúan de manera similar para reescrituras de rutas.
-
-
-
-
-
-
-
-
-
-
----
-# Estilos de texto
-Cursiva: *texto en cursiva*
-
-Negrita: **texto en negrita**
-
-Tachado: ~~texto tachado~~
-
-# Titulo (H1)
-## Subtítulo (H2)
-### Sub-subtítulo (H3)
-#### Y así sucesivamente...
-
-Texto sin modificaciones o algun estilo.
-
-- Item de lista 1
-- Item de lista 2
-
----
-
-# Fragmento de codigo
-
-```javascript
-console.log("Hello, world!");
+### 1. Presentación (UI)
+* `components/`
+* Renderiza la interfaz (sidebar, visor, layout tipo IDE)
+***
+### 2. Enrutamiento y renderizado
+* `app/`
+* Controla qué se muestra según la URL
+* Maneja el ciclo de render (SSR/SSG propio de Next.js)
+***
+### 3. Lógica de aplicación
+* `lib/`
+* Lee archivos Markdown
+* Procesa contenido (parseo, metadatos, etc.)
+***
+### 4. Fuente de datos
+* `notes/`
+* Archivos `.md`
+* No hay base de datos, todo viene del sistema de archivos
+***
+## Flujo real de la aplicación
 ```
----
-Citas o Texto Enmarcado / Bloque de cita.
-
-> Este es un texto enmarcado o una cita. Ideal para resaltar un párrafo completo.
---- 
-"Callouts" o Avisos
-Markdown no tiene un formato específico para "callouts" como en Notion, pero puedes simularlos de forma muy efectiva usando blockquotes y emojis:
-
-> ℹ️ **Nota:** Esta es una nota informativa.
-
-> ⚠️ **Advertencia:** Ten cuidado con este punto.
-
-> 🔥 **Importante:** Esto es algo que no debes olvidar.
----
-# Colorear Texto
-
-Esto es texto <span style="color:red">rojo</span> y esto es <span style="color:blue">azul</span>.
-
-## Using external notes repository
-
-You can keep your Markdown notes in a separate Git repository and clone them into this project before running the app.
-
-1. Clone notes into `notes/`:
-
-```bash
-./scripts/fetch-notes.sh git@github.com:youruser/notas-content.git
+Usuario → Ruta (app/) → Componentes → Lógica (lib/) → Archivos Markdown (notes/)
 ```
 
-2. Start the dev server (example):
+## 🧪 Cómo ejecutarlo
+1. git clone https://github.com/alonsocuevas/notas.git
+2. cd notas
+3. npm install
+4. npm run dev
+5. abrir http://localhost:3000
 
-```bash
-export NOTES_DIR=$(pwd)/notes
-npm run dev
-```
+## 📌 Decisiones técnicas
 
-This sets `NOTES_DIR` so the app reads notes from the cloned repo.
+### Framework principal — Next.js
+Se eligió para simplificar el enrutamiento y el renderizado sin configurar un backend separado. 
 
+**Beneficio:** menos complejidad, mejor organización y despliegue directo.
+***
+### Librería de interfaz — React
+Se utiliza para construir componentes reutilizables y mantener una UI modular.
 
+**Beneficio:** separación clara de la interfaz y facilidad para escalar componentes.
+***
+### Estilos — Tailwind CSS
+Se eligió para construir rápidamente una interfaz tipo IDE sin escribir CSS complejo.
 
+**Beneficio:** desarrollo rápido y consistencia visual.
+***
+### Renderizado de Markdown — react-markdown
+Permite convertir archivos Markdown a HTML dentro de la app.
+
+**Beneficio:** reduce complejidad y mantiene enfoque en la UI.
+***
+### Plugins de Markdown
+* remark-gfm → soporte extendido (tablas, listas)
+* rehype-highlight → resaltado de código
+* rehype-raw → permite HTML embebido
+
+**Beneficio:** mejora la lectura técnica sin complejidad adicional.
+***
+### Manejo de contenido — gray-matter
+Se usa para extraer metadatos desde los archivos Markdown.
+
+**Beneficio:** permite estructurar contenido sin base de datos.
+***
+### Fuente de datos 
+Se optó por usar archivos Markdown en lugar de una base de datos.
+
+**Por qué:** el proyecto por ahora está orientado a lectura, no a edición.
+
+**Beneficio**
+ simplicidad, control total del contenido y uso de Git como sistema de versionado.
+***
+### UI avanzada — react-resizable-panels
+Se utiliza para replicar una experiencia tipo IDE con paneles ajustables.
+
+**Beneficio:** mejora la usabilidad y diferencia visual del proyecto.
+***
+## 📈 Mejoras futuras
+
+### Editor integrado
+Permitir crear/editar notas desde la UI.
+* Mantienes Markdown
+* Eliminás dependencia de Git manual
+***
+### Búsqueda de notas
+* Por título y contenido
+* Filtro en tiempo real
+***
+### Persistencia de datos
+* Migrar a DB (ej:Postgres)
+***
+### API interna
+* Endpoints para:
+  * obtener notas
+  * crear/editar
+***
+### Autenticación
+* Solo tú editas, otros leen
+***
+### Vista tipo “live preview”
+* Vista previa en tiempo real de Markdown, permitiendo visualizar el contenido renderizado mientras se escribe.
