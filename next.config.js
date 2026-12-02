@@ -11,6 +11,7 @@ const nextConfig = {
   // El sitio puede ser alojado en cualquier servicio de hosting estático como GitHub Pages,
   // Vercel, Netlify, etc.
   output: 'export',
+  agentRules: false,
 
   // Aquí se podrían añadir otras configuraciones, como:
   // - `images`: para configurar el componente <Image> de Next.js.

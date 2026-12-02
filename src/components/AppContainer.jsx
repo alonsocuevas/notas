@@ -1,10 +1,19 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Sidebar from './Sidebar';
 import IconChevronLeft from './icons/IconChevronLeft';
 import IconChevronRight from './icons/IconChevronRight';
+
+const subscribeToViewport = callback => {
+  window.addEventListener('resize', callback);
+  return () => window.removeEventListener('resize', callback);
+};
+
+const getIsMobileViewport = () => window.innerWidth <= 720;
+const getServerIsMobileViewport = () => false;
 
 // --- Componente AppContainer ---
 // Este es el componente principal que estructura la disposición de la aplicación.
@@ -17,44 +26,81 @@ export default function AppContainer({ notesTree, children }) {
   // --- Estado de la Barra Lateral ---
   // `isSidebarOpen` controla si la barra lateral está visible o no.
   // Por defecto, la barra lateral está abierta (`true`).
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const isMobileViewport = useSyncExternalStore(
+    subscribeToViewport,
+    getIsMobileViewport,
+    getServerIsMobileViewport,
+  );
+  const [sidebarOverride, setSidebarOverride] = useState(null);
+  const isSidebarOpen = sidebarOverride ?? !isMobileViewport;
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef(null);
 
   // `pathname` obtiene la ruta actual de la URL (ej. "/notes/javascript/variables").
   // Se usa para saber qué página está activa.
   const pathname = usePathname();
+
+  useEffect(() => {
+    const focusSearch = event => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
+  }, []);
 
   // --- Función para Cerrar la Barra Lateral ---
   // `closeSidebar` es una función para cerrar la barra lateral.
   // `useCallback` la memoriza para que no se recree en cada renderizado, optimizando el rendimiento.
   // Se pasa al Sidebar para que pueda cerrarse desde dentro (ej. al hacer clic en un archivo en móvil).
   const closeSidebar = useCallback(() => {
-    setIsSidebarOpen(false);
-  }, []);
+    if (isMobileViewport) setSidebarOverride(false);
+  }, [isMobileViewport]);
 
   return (
     // Contenedor principal que usa Flexbox para alinear la barra lateral y el contenido.
-    <div className="flex">
+    <div className="app-shell">
       {/* Contenedor de la Barra Lateral */}
       {/* La clase `w-64` o `w-0` se aplica según `isSidebarOpen` para mostrar u ocultar la barra lateral. */}
       {/* `transition-width` y `duration-300` animan el cambio de ancho. */}
-      <div className={`transition-width duration-300 ${isSidebarOpen ? 'w-64' : 'w-0'} overflow-hidden flex-shrink-0`}>
-        <Sidebar notesTree={notesTree} closeSidebar={closeSidebar} currentPath={pathname} />
+      <div className={`sidebar-wrap ${isSidebarOpen ? 'is-open' : 'is-closed'}`}>
+        <Sidebar notesTree={notesTree} closeSidebar={closeSidebar} currentPath={pathname} searchQuery={searchQuery} />
       </div>
+      {isSidebarOpen && <button className="sidebar-backdrop" onClick={closeSidebar} aria-label="Cerrar menú lateral" />}
 
       {/* Contenedor del Contenido Principal */}
-      <main className="flex-1 p-8 pt-20 h-screen overflow-y-auto relative">
-        {/* Botón para Abrir/Cerrar la Barra Lateral */}
-        <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute top-6 left-4 z-10 bg-synth-purple p-2 rounded-full text-synth-cyan hover:bg-synth-pink hover:text-synth-black transition-all duration-200 shadow-lg hover:shadow-synth-pink/50"
-          aria-label="Toggle sidebar"
-        >
-          {/* Cambia el ícono dependiendo de si la barra lateral está abierta o cerrada. */}
-          {isSidebarOpen ? <IconChevronLeft /> : <IconChevronRight />}
-        </button>
-
-        {/* Aquí se renderiza el contenido de la página actual (por ejemplo, el contenido de una nota). */}
-        {children}
+      <main className="app-main">
+        <header className="topbar">
+          <button
+            onClick={() => setSidebarOverride(!isSidebarOpen)}
+            className="sidebar-toggle"
+            aria-label={isSidebarOpen ? 'Cerrar menú lateral' : 'Abrir menú lateral'}
+            title={isSidebarOpen ? 'Cerrar menú lateral' : 'Abrir menú lateral'}
+          >
+            {isSidebarOpen ? <IconChevronLeft /> : <IconChevronRight />}
+          </button>
+          <label className="search-field">
+            <span aria-hidden="true">⌕</span>
+            <input
+              ref={searchInputRef}
+              type="search"
+              placeholder="Buscar apuntes..."
+              value={searchQuery}
+              onChange={event => setSearchQuery(event.target.value)}
+              aria-label="Buscar apuntes"
+            />
+            <kbd>⌘ K</kbd>
+          </label>
+          {pathname !== '/' && (
+            <nav className="breadcrumbs" aria-label="Ruta actual">
+              <Link href="/">Inicio</Link><span>/</span><span>{pathname.split('/').filter(Boolean).slice(-2).join(' / ')}</span>
+            </nav>
+          )}
+        </header>
+        <div className="page-content">{children}</div>
       </main>
     </div>
   );

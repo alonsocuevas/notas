@@ -5,7 +5,8 @@ import { memo } from 'react';
 // Se utiliza comúnmente para indicar "anterior" o para cerrar un panel/sidebar.
 // Utiliza `memo` para optimizar el rendimiento, evitando re-renderizados innecesarios.
 
-const IconChevronLeft = memo(() => (
+const IconChevronLeft = memo(function IconChevronLeft() {
+  return (
   // El elemento <svg> define el lienzo para el gráfico.
   // `xmlns`: Define el espacio de nombres XML para SVG.
   // `className`: Clases de Tailwind CSS para definir el tamaño del icono (h-6, w-6).
@@ -20,6 +21,7 @@ const IconChevronLeft = memo(() => (
     {/* `d="M15 19l-7-7 7-7"`: Los comandos de dibujo que forman la flecha. */}
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
   </svg>
-));
+  );
+});
 
 export default IconChevronLeft;

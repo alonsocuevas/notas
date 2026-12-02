@@ -119,13 +119,49 @@ export async function getAllNoteSlugs() {
  * @returns {Promise<string|null>} El contenido del archivo en formato string, o `null` si no se encuentra.
  */
 export async function readNoteBySlug(slugParts) {
-  // Construye la ruta completa al archivo .md.
-  const filePath = path.join(NOTES_DIR, ...slugParts) + '.md';
+  if (
+    !Array.isArray(slugParts) ||
+    slugParts.length === 0 ||
+    slugParts.some(part =>
+      typeof part !== 'string' ||
+      part.length === 0 ||
+      part === '.' ||
+      part === '..' ||
+      path.isAbsolute(part) ||
+      part.includes('/') ||
+      part.includes('\\') ||
+      part.includes('\0')
+    )
+  ) {
+    return null;
+  }
+
   try {
-    // Lee el archivo y devuelve su contenido.
-    return await fs.readFile(filePath, 'utf8');
-  } catch (e) {
-    // Si el archivo no existe o hay un error, devuelve `null`.
+    const notesRoot = await fs.realpath(NOTES_DIR);
+    const filePath = `${path.resolve(notesRoot, ...slugParts)}.md`;
+    const relativePath = path.relative(notesRoot, filePath);
+
+    if (
+      relativePath === '..' ||
+      relativePath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativePath)
+    ) {
+      return null;
+    }
+
+    const realFilePath = await fs.realpath(filePath);
+    const realRelativePath = path.relative(notesRoot, realFilePath);
+
+    if (
+      realRelativePath === '..' ||
+      realRelativePath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(realRelativePath)
+    ) {
+      return null;
+    }
+
+    return await fs.readFile(realFilePath, 'utf8');
+  } catch {
     return null;
   }
 }

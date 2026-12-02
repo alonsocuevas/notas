@@ -18,7 +18,7 @@ export default async function RootLayout({ children }) {
   const notesTree = await getNotesTree();
 
   return (
-    <html lang="es">
+    <html lang="es" data-scroll-behavior="smooth">
       <head>
         {/* Puedes añadir metadatos como el título, descripción, etc. aquí */}
         <title>Apuntes de Desarrollo</title>

@@ -5,7 +5,8 @@ import { memo } from 'react';
 // Se utiliza comúnmente para indicar "siguiente" o para abrir un panel/sidebar.
 // Utiliza `memo` para optimizar el rendimiento, evitando re-renderizados innecesarios.
 
-const IconChevronRight = memo(() => (
+const IconChevronRight = memo(function IconChevronRight() {
+  return (
   // El elemento <svg> define el lienzo para el gráfico.
   // `xmlns`: Define el espacio de nombres XML para SVG.
   // `className`: Clases de Tailwind CSS para definir el tamaño del icono (h-6, w-6).
@@ -20,6 +21,7 @@ const IconChevronRight = memo(() => (
     {/* `d="M9 5l7 7-7 7"`: Los comandos de dibujo que forman la flecha. */}
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
   </svg>
-));
+  );
+});
 
 export default IconChevronRight;

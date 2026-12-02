@@ -123,14 +123,9 @@ Permite convertir archivos Markdown a HTML dentro de la app.
 ### Plugins de Markdown
 * remark-gfm → soporte extendido (tablas, listas)
 * rehype-highlight → resaltado de código
-* rehype-raw → permite HTML embebido
+* rehype-raw + rehype-sanitize → HTML limitado y sanitizado para las notas
 
 **Beneficio:** mejora la lectura técnica sin complejidad adicional.
-***
-### Manejo de contenido — gray-matter
-Se usa para extraer metadatos desde los archivos Markdown.
-
-**Beneficio:** permite estructurar contenido sin base de datos.
 ***
 ### Fuente de datos 
 Se optó por usar archivos Markdown en lugar de una base de datos.
@@ -139,11 +134,6 @@ Se optó por usar archivos Markdown en lugar de una base de datos.
 
 **Beneficio**
  simplicidad, control total del contenido y uso de Git como sistema de versionado.
-***
-### UI avanzada — react-resizable-panels
-Se utiliza para replicar una experiencia tipo IDE con paneles ajustables.
-
-**Beneficio:** mejora la usabilidad y diferencia visual del proyecto.
 ***
 ## 📈 Mejoras futuras
 

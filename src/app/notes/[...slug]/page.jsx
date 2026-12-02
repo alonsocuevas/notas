@@ -1,10 +1,22 @@
-import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeHighlight from 'rehype-highlight';
 import { getAllNoteSlugs, readNoteBySlug } from '@/lib/notes';
 import { createElement } from 'react';
+
+const markdownSanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...defaultSchema.tagNames, 'aside'],
+  attributes: {
+    ...defaultSchema.attributes,
+    span: [
+      ...(defaultSchema.attributes.span || []),
+      ['style', /^color:(?:cyan|orange)$/],
+    ],
+  },
+};
 
 // --- Página de Nota Dinámica ---
 // Esta es una página dinámica de Next.js que renderiza una nota específica.
@@ -35,7 +47,8 @@ export async function generateStaticParams() {
  * @param {string[]} props.params.slug - El array de segmentos de la URL.
  */
 export default async function NotePage({ params }) {
-  const { slug } = params || {};
+  const resolvedParams = await params;
+  const { slug } = resolvedParams || {};
 
   // Si no hay slug (por ejemplo, en la página de inicio), muestra un mensaje.
   if (!slug) {
@@ -52,16 +65,23 @@ export default async function NotePage({ params }) {
 
   // --- Renderizado del Contenido ---
   return (
-    // `<article>` es semánticamente correcto para contenido principal como un post o una nota.
-    // `prose` y `prose-invert` son clases de Tailwind Typography para estilizar el Markdown automáticamente.
-    <article className="prose prose-invert max-w-none text-orange-400">
-      <ReactMarkdown
+    <article className="note-document">
+      <header className="note-header">
+        <span className="note-file-icon" aria-hidden="true">MD</span>
+        <div className="note-file-info">
+          <span className="note-kicker">DOCUMENTO MARKDOWN</span>
+          <p>{slug.slice(0, -1).join(' / ')} / {slug[slug.length - 1]}.md</p>
+        </div>
+        <span className="note-status"><span /> LECTURA</span>
+      </header>
+      <div className="prose prose-invert max-w-none note-body">
+        <ReactMarkdown
         // --- Plugins de Remark y Rehype ---
         // `remarkGfm`: Añade soporte para tablas, listas de tareas, etc. (GitHub Flavored Markdown).
         remarkPlugins={[remarkGfm]}
         // `rehypeHighlight`: Resalta la sintaxis del código. Se le pasan los lenguajes a soportar.
-        // `rehypeRaw`: Permite renderizar HTML que esté dentro del Markdown (necesario para los spans de colores).
-        rehypePlugins={[rehypeHighlight, rehypeRaw]}
+        // Raw HTML is sanitized while preserving the limited markup used by notes.
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, markdownSanitizeSchema], rehypeHighlight]}
         
         // --- Componentes Personalizados ---
         // `components` permite sobreescribir cómo se renderizan ciertos elementos de Markdown.
@@ -108,10 +128,10 @@ export default async function NotePage({ params }) {
             return createElement('blockquote', { className, ...props }, children);
           },
         }}
-      >
-        {/* El contenido del archivo Markdown se pasa aquí para ser procesado. */}
-        {content}
-      </ReactMarkdown>
+        >
+          {content}
+        </ReactMarkdown>
+      </div>
     </article>
   );
 }
